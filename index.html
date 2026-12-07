@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Controle de Metas · Leitura Bíblica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilo.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-marca">
+      <span class="topo-sub">Controle de Metas</span>
+      <span class="topo-titulo">Leitura Bíblica</span>
+    </div>
+    <nav id="nav" class="nav" hidden>
+      <a href="#tabela" data-tela="tabela">Tabela</a>
+      <a href="#mensal" data-tela="mensal">Mensal</a>
+      <a href="#pessoas" data-tela="pessoas">Pessoas</a>
+      <a href="#importar" data-tela="importar">Importar</a>
+      <button id="btnSair" class="nav-sair" type="button">Sair</button>
+    </nav>
+  </header>
+
+  <main id="tela" class="conteudo">
+    <p class="carregando">Carregando…</p>
+  </main>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
