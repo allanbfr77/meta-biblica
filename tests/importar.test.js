@@ -48,3 +48,17 @@ test('arquivo em Windows-1252 (Excel) mantém os acentos', async () => {
   const utf8 = new TextEncoder().encode('﻿João;X');
   assert.equal(decodificarCsv(utf8), 'João;X');
 });
+
+test('quem já terminou (18 metas cumpridas) não é importado e vai para a lista de concluídos', () => {
+  const cheia = Array(18).fill('X');
+  const linhas = [
+    ['', 'NOME', ...Array(18).fill('')],
+    ['', '2ª LEITURA', ...Array(18).fill('')],
+    ['', 'Celiana', ...cheia],
+    ['', 'Jair', ...cheia.slice(0, 15), '', '', ''],
+    ['', 'Rose', ...cheia],
+  ];
+  const r = interpretarPlanilha(linhas);
+  assert.deepEqual(r.turmas.map(t => t.pessoas.map(p => p.nome)), [['Jair']]);
+  assert.deepEqual(r.concluidos, ['Celiana', 'Rose']);
+});

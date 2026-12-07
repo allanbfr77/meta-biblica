@@ -1,5 +1,5 @@
 // Leitura do CSV exportado da planilha antiga (Planilha1). Sem dependências.
-import { TOTAL_METAS } from './regras.js';
+import { TOTAL_METAS, contarOk } from './regras.js';
 
 const OUTRAS = 'Outras Turmas';
 const SEGUNDA = 'Segunda Leitura';
@@ -53,6 +53,7 @@ export function interpretarPlanilha(linhas) {
   const colNome = dados.every(l => !String(l[0] ?? '').trim()) ? 1 : 0;
   const turmas = new Map();
   const avisos = [];
+  const concluidos = []; // quem já completou as 18 metas não entra no sistema
   let atual = null;
 
   const turma = nome => {
@@ -78,9 +79,14 @@ export function interpretarPlanilha(linhas) {
       if (STATUS[valor]) metas[pos] = STATUS[valor];
       else avisos.push(`Valor "${valor}" ignorado em "${nome}", meta ${pos}.`);
     }
+    if (contarOk(metas) === TOTAL_METAS) { concluidos.push(nome); continue; }
     turma(atual).pessoas.push({ nome, metas });
   }
 
   const ordem = [OUTRAS, SEGUNDA];
-  return { turmas: ordem.filter(n => turmas.has(n)).map(n => turmas.get(n)), avisos };
+  return {
+    turmas: ordem.filter(n => turmas.get(n)?.pessoas.length).map(n => turmas.get(n)),
+    avisos,
+    concluidos,
+  };
 }

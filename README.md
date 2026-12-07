@@ -42,7 +42,7 @@ Só o administrador entra (com e-mail e senha). Os participantes veem apenas a i
 Depois de fechar **dezembro/2026** na planilha:
 1. No Google Sheets, abra a aba **Planilha1** → **Arquivo → Fazer download → Valores separados por vírgula (.csv)**.
 2. No site, entre e vá em **Importar** → escolha o arquivo → **Pré-visualizar**.
-3. Confira a contagem (hoje: 17 pessoas na tabela e 17 que venceram) e a tabela da prévia. Se estiver certo, **Importar**.
+3. Confira a prévia: entram só as pessoas que ainda não terminaram (hoje, 17: 8 em Outras Turmas e 9 na Segunda Leitura). Quem já completou as 18 metas aparece na lista "Já terminaram e ficam de fora" e não é importado. Se estiver certo, **Importar**.
 
 A importação só funciona uma vez: depois que existem participantes, ela é recusada.
 

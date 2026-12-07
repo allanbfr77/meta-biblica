@@ -16,9 +16,6 @@ const inicial = [
   [1, 'JULIANA COSTA', 6], [1, 'PRISCILA', 4], [1, 'SANDRA NUNES', 3], [1, 'RUTE MARIA', 6],
   [2, 'LARA SOFIA', 16], [2, 'GERALDA', 17], [2, 'ROSÂNGELA', 14], [2, 'BENEDITA', 17],
   [2, 'DÉCIO', 14], [2, 'CECÍLIA', 17], [2, 'NATANAEL', 17], [2, 'ODETE', 17], [2, 'JAIR', 15],
-  ...['Pr. PAULO MENDES', 'Pra. RENATA MENDES', 'CAMILA DUARTE', 'TERESA', 'BEATRIZ', 'DÉBORA (DEDÉ)',
-    'GLÓRIA', 'TOMÉ', 'PATRÍCIA LOPES', 'SIMONE BARROS', 'SÉRGIO PRADO', 'ANA LÚCIA', 'IVONE',
-    'LÚCIA', 'KÁTIA', 'MÔNICA REIS', 'ROBERTO'].map(n => [2, n, 18]),
 ];
 
 let proxId = 1;

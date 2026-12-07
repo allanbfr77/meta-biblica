@@ -1,7 +1,7 @@
 // Tela Importar: carga inicial, uma única vez, a partir do CSV da planilha antiga.
 import { importarPlanilha } from './dados.js';
 import { parseCsv, interpretarPlanilha, decodificarCsv } from './importar.js';
-import { montarTabela, venceu } from './regras.js';
+import { montarTabela } from './regras.js';
 import { desenharTabela } from './tela-tabela.js';
 import { avisar, el } from './ui.js';
 
@@ -19,7 +19,7 @@ export async function render(main) {
   function preVisualizar() {
     dados = null;
     if (!texto.value.trim()) { avisar('Cole o CSV ou escolha o arquivo.'); return; }
-    const { turmas, avisos } = interpretarPlanilha(parseCsv(texto.value));
+    const { turmas, avisos, concluidos } = interpretarPlanilha(parseCsv(texto.value));
     if (!turmas.length) { avisar('Não encontrei pessoas no CSV. Confira se é a aba "Planilha1".'); return; }
     dados = turmas;
 
@@ -34,14 +34,17 @@ export async function render(main) {
       turma_id: turmasPrevia.find(x => x.nome === t.nome).id,
     })));
 
-    const contagem = turmas.map(t => {
-      const venceram = t.pessoas.filter(p => venceu(p)).length;
-      return el('li', {}, `${t.nome}: ${t.pessoas.length} pessoas (${t.pessoas.length - venceram} na tabela, ${venceram} venceram)`);
-    });
+    const total = turmas.reduce((n, t) => n + t.pessoas.length, 0);
+    const contagem = [
+      ...turmas.map(t => el('li', {}, `${t.nome}: ${t.pessoas.length} ${t.pessoas.length === 1 ? "pessoa" : "pessoas"}`)),
+      el('li', {}, el('strong', {}, `Total que entra no sistema: ${total}`)),
+    ];
 
     previa.replaceChildren(...[
       el('h2', {}, 'Prévia'),
       el('ul', {}, contagem),
+      concluidos.length ? el('p', { class: 'concluidos-import' },
+        el('strong', {}, `Já terminaram e ficam de fora (${concluidos.length}): `), concluidos.join(', ')) : null,
       avisos.length ? el('div', { class: 'avisos-import' }, el('strong', {}, 'Avisos:'), el('ul', {}, avisos.map(a => el('li', {}, a)))) : null,
       el('div', { class: 'tabela-rolagem', style: 'margin:12px 0' },
         desenharTabela(montarTabela(turmasPrevia, participantes), { editavel: false })),
