@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Controle de Metas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: #f0ede8;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .page-header {
+      background: #1c2b3a;
+      padding: 28px 40px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      border-bottom: 3px solid #c9a84c;
+    }
+
+    .header-rule {
+      flex: 1;
+      height: 1px;
+      background: #c9a84c;
+      opacity: 0.5;
+      max-width: 120px;
+    }
+
+    .header-text {
+      text-align: center;
+    }
+
+    .header-text .eyebrow {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #c9a84c;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2em;
+      font-weight: 700;
+      color: #f5f0e8;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 40px;
+    }
+
+    /* ── TABLE CONTAINER ── */
+    #conteudo {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #ccc5b5;
+      border-top: 3px solid #1c2b3a;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.96em;
+    }
+
+    thead tr {
+      background: #1c2b3a;
+    }
+
+    th {
+      padding: 10px 8px;
+      text-align: center;
+      color: #f5f0e8;
+      font-family: 'Source Sans 3', sans-serif;
+      font-weight: 600;
+      font-size: 1.10em;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+
+    th:first-child {
+      text-align: left;
+      padding-left: 18px;
+      letter-spacing: 2px;
+    }
+
+    td {
+      border: 1px solid #e2ddd6;
+      padding: 7px 8px;
+      text-align: center;
+      font-size: 0.95em;
+      color: #2a2a2a;
+    }
+
+    /* ── NOME COLUMN ── */
+    td.nome {
+      text-align: left;
+      padding-left: 18px;
+      font-weight: 600;
+      font-size: 1.05em;
+      color: #1c2b3a;
+      border-right: 2px solid #d9d3c9;
+      white-space: nowrap;
+    }
+
+    td.nome.nome-destaque {
+      font-size: 1.30em;
+    }
+
+    td.nome.alerta {
+      color: #ca1616;
+    }
+
+    /* ── META STATUS ── */
+    td.metacumprida {
+      color: #2c7e49;
+      font-weight: 600;
+      background: #f0f8f2;
+    }
+
+    td.metaalerta {
+      color: #b1bd06;
+      font-weight: 600;
+      background: #fdf8ec;
+    }
+
+    td.metacritica {
+      color: #8b1a1a;
+      font-weight: 700;
+      background: #fdf0f0;
+      font-size: 1.05em;
+    }
+
+    /* ── TURMA ROW ── */
+    tr.turma {
+      background: #2c3f52;
+    }
+
+    tr.turma td {
+      text-align: left;
+      border: none;
+      padding: 7px 18px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.78em;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #c9a84c;
+    }
+
+    tr.turma.turma-destaque td {
+      text-align: center;
+      font-size: 1.40em;
+      font-weight: 700;
+      padding: 10px 18px;
+      color: #f2d27a;
+    }
+
+    /* ── VENCI ROW ── */
+    tr.venci {
+      background: #f5f9f6;
+    }
+
+    tr.venci td {
+      color: #1f6b3a;
+      font-weight: 700;
+      font-size: 1em;
+      letter-spacing: 2px;
+    }
+
+    tr.venci td.nome {
+      background: #ffffff;
+      color: #1c2b3a;
+      font-weight: 600;
+      font-size: 1.05em;
+      letter-spacing: normal;
+    }
+
+    /* ── GRUPO VENCI (Segunda Leitura) ── */
+    #tabelaMetas tbody tr.grupo-venci td,
+    #tabelaMetas tbody tr.grupo-venci:hover td {
+      padding: 14px 18px;
+      background: #fbf8f1;
+    }
+
+    .grupo-venci-nomes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 18px;
+      text-align: left;
+    }
+
+    .grupo-venci-nomes span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 1.30em;
+      color: #1c2b3a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.4;
+    }
+
+    .grupo-venci-nomes span svg {
+      flex: 0 0 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .grupo-venci-nomes span.alerta {
+      color: #ca1616;
+    }
+
+    /* ── SEPARADOR ── */
+    tr.separador td {
+      padding: 0;
+      height: 0;
+      border: none;
+      border-top: 3px solid #c9a84c;
+      background: #ffffff;
+    }
+
+    #tabelaMetas .col-meta {
+      width: 2.1rem;
+    }
+
+    #tabelaMetas .col-nome {
+      width: auto;
+    }
+
+    /* colunas 1–18: largura fixa para ícones não espremer */
+    #tabelaMetas th:not(:first-child),
+    #tabelaMetas td.celula-meta {
+      width: 2.1rem;
+      min-width: 2.1rem;
+      max-width: 2.1rem;
+      padding: 6px 1px;
+      vertical-align: middle;
+      line-height: 0;
+      overflow: visible;
+      box-sizing: border-box;
+    }
+
+    #tabelaMetas td.nome,
+    #tabelaMetas th:first-child {
+      width: auto;
+    }
+
+    td.celula-meta svg {
+      display: block;
+      margin: 0 auto;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      min-height: 18px;
+      max-width: 18px;
+      max-height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ── ZEBRA STRIPE ── */
+    tbody tr:not(.turma):not(.venci):nth-child(even) td {
+      background-color: #faf8f5;
+    }
+
+    tbody tr:not(.turma):not(.venci):nth-child(even) td.metacumprida {
+      background-color: #edf6f0;
+    }
+
+    tbody tr:not(.turma):not(.venci):nth-child(even) td.metaalerta {
+      background-color: #faf5e6;
+    }
+
+    tbody tr:not(.turma):not(.venci):nth-child(even) td.metacritica {
+      background-color: #faecec;
+    }
+
+    /* ── HOVER ── */
+    tbody tr:not(.turma):hover td {
+      background-color: #edf1f5;
+    }
+
+    tbody tr:not(.turma):hover td.metacumprida { background-color: #dff0e6; }
+    tbody tr:not(.turma):hover td.metaalerta   { background-color: #f5edcc; }
+    tbody tr:not(.turma):hover td.metacritica  { background-color: #f5dede; }
+
+    /* ── FOOTER / BOTÃO ── */
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 28px;
+      padding: 0 4px;
+    }
+
+    .footer-legend {
+      display: flex;
+      gap: 20px;
+      font-size: 0.82em;
+      color: #555;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .botoes button {
+      padding: 13px 40px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.88em;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: #1c2b3a;
+      color: #f5f0e8;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      outline: none;
+    }
+
+    .botoes button:hover {
+      background: #2c3f52;
+    }
+
+    .botoes button:active {
+      transform: scale(0.98);
+      background: #111e28;
+    }
+
+    .botoes button:disabled {
+      background: #7a8fa0;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── GOLD ACCENT STRIPE ── */
+    .accent-stripe {
+      height: 3px;
+      background: linear-gradient(90deg, #c9a84c 0%, #e8c97a 50%, #c9a84c 100%);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page-header">
+    <div class="header-rule"></div>
+    <div class="header-text">
+      <div class="eyebrow">Controle de Metas</div>
+      <h1>LEITURA BÍBLICA</h1>
+    </div>
+    <div class="header-rule"></div>
+  </div>
+  <div class="accent-stripe"></div>
+
+  <div class="wrapper">
+
+    <div id="conteudo">
+      <table id="tabelaMetas">
+        <colgroup>
+          <col class="col-nome">
+          <col span="18" class="col-meta">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th>
+            <th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th>
+            <th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-metas">
+          <tr>
+            <td colspan="19" style="text-align:center; padding: 24px; color: #888; font-style: italic; letter-spacing: 1px;">
+              Carregando dados...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="footer-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#1f6b3a;"></div>
+          <span>Meta cumprida</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#7a5200;"></div>
+          <span>Alerta</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#8b1a1a;"></div>
+          <span>Crítico</span>
+        </div>
+      </div>
+
+      <div class="botoes">
+        <button id="btnSalvarImagem">Salvar Imagem</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    function normalizar(str) {
+      return String(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    const metasPorTurmaNorm = {
+      'outras turmas': 0,
+      'segunda leitura':    2
+    };
+
+    const alunosSempreVermelho = new Set([
+      'fulano'
+    ]);
+
+    const turmasSempreVermelho = new Set([]);
+
+    const turmasComAlertaA = new Set([
+      'outras turmas',
+      'segunda leitura'
+    ]);
+
+    const turmasFonteMaior = new Set([
+      'outras turmas',
+      'segunda leitura'
+    ]);
+
+    const SVG_CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#22a06b"/><path d="M8 12.2 10.8 15 16 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const SVG_ALERTA = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b"/><path d="M12 8v4.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.3" fill="#fff"/></svg>';
+    const SVG_CRITICO = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#dc2626"/><path d="M9.2 9.2 14.8 14.8M14.8 9.2 9.2 14.8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+    function criarCelulaNome(item, turmaAtual) {
+      const tdNome = document.createElement('td');
+      tdNome.textContent = item.nome || '';
+      tdNome.classList.add('nome');
+
+      const chave = normalizar(turmaAtual);
+      if (turmasFonteMaior.has(chave)) {
+        tdNome.classList.add('nome-destaque');
+      }
+      const nomeNorm = normalizar(item.nome);
+      const minMetas = metasPorTurmaNorm[chave] ?? 0;
+
+      let temAlertaA = false;
+      let temAlertaCritico = false;
+
+      (item.metas || []).forEach(meta => {
+        const v = String(meta).trim().toUpperCase();
+        if (v === 'A') temAlertaA = true;
+        if (v === '!') temAlertaCritico = true;
+      });
+
+      const metasCumpridas = (item.metas || []).reduce(
+        (acc, val) => acc + (String(val).trim().toUpperCase() === 'X' ? 1 : 0),
+        0
+      );
+
+      if (
+        alunosSempreVermelho.has(nomeNorm) ||
+        temAlertaCritico ||
+        turmasSempreVermelho.has(chave) ||
+        metasCumpridas < minMetas ||
+        (turmasComAlertaA.has(chave) && (temAlertaA || temAlertaCritico))
+      ) {
+        tdNome.classList.add('alerta');
+      }
+
+      return tdNome;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('tbody-metas');
+      tbody.innerHTML = '';
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="19" style="text-align:center; padding:24px; color:#888; font-style:italic;">Nenhum dado encontrado.</td></tr>';
+        return;
+      }
+
+      let turmaAtual = '';
+      const contarCumpridas = metas => (metas || []).reduce(
+        (acc, val) => acc + (String(val).trim().toUpperCase() === 'X' ? 1 : 0),
+        0
+      );
+
+      // Na turma "Segunda Leitura": concluintes agrupados no topo (um único selo VENCI),
+      // linha separadora e, em seguida, os demais na ordem original.
+      const dados = [];
+      for (let i = 0; i < data.length; i++) {
+        const item = data[i];
+        dados.push(item);
+        if (item.tipo !== 'turma' || normalizar(item.nome) !== 'segunda leitura') continue;
+
+        const alunos = [];
+        while (i + 1 < data.length && data[i + 1].tipo === 'aluno') alunos.push(data[++i]);
+
+        const concluintes = alunos.filter(a => contarCumpridas(a.metas) === 18);
+        const restantes = alunos.filter(a => contarCumpridas(a.metas) !== 18);
+
+        dados.push(...restantes);
+        if (concluintes.length && restantes.length) dados.push({ tipo: 'separador' });
+        if (concluintes.length) dados.push({ tipo: 'grupo-venci', alunos: concluintes });
+      }
+
+      dados.forEach(item => {
+        if (item.tipo === 'separador') {
+          const tr = document.createElement('tr');
+          tr.classList.add('separador');
+          const td = document.createElement('td');
+          td.colSpan = 19;
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+
+        } else if (item.tipo === 'grupo-venci') {
+          const trTarja = document.createElement('tr');
+          trTarja.classList.add('turma', 'turma-destaque', 'venci-tarja');
+          const tdTarja = document.createElement('td');
+          tdTarja.colSpan = 19;
+          tdTarja.textContent = 'VENCI · ' + item.alunos.length;
+          trTarja.appendChild(tdTarja);
+          tbody.appendChild(trTarja);
+
+          const tr = document.createElement('tr');
+          tr.classList.add('grupo-venci');
+          const td = document.createElement('td');
+          td.colSpan = 19;
+
+          const lista = document.createElement('div');
+          lista.className = 'grupo-venci-nomes';
+          item.alunos.forEach(aluno => {
+            const span = document.createElement('span');
+            span.innerHTML = SVG_CHECK;
+            span.appendChild(document.createTextNode(aluno.nome || ''));
+            if (criarCelulaNome(aluno, turmaAtual).classList.contains('alerta')) {
+              span.classList.add('alerta');
+            }
+            lista.appendChild(span);
+          });
+
+          td.appendChild(lista);
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+
+        } else if (item.tipo === 'turma') {
+          turmaAtual = item.nome || '';
+          const tr = document.createElement('tr');
+          tr.classList.add('turma');
+          if (turmasFonteMaior.has(normalizar(turmaAtual))) {
+            tr.classList.add('turma-destaque');
+          }
+
+          const td = document.createElement('td');
+          td.colSpan = 19;
+          td.textContent = turmaAtual;
+
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+
+        } else if (item.tipo === 'aluno') {
+          const tr = document.createElement('tr');
+          tr.appendChild(criarCelulaNome(item, turmaAtual));
+
+          if (contarCumpridas(item.metas) === 18) {
+            tr.classList.add('venci');
+            const tdVenci = document.createElement('td');
+            tdVenci.colSpan = 18;
+            tdVenci.textContent = 'VENCI!';
+            tr.appendChild(tdVenci);
+          } else {
+            (item.metas || []).forEach(meta => {
+              const tdMeta = document.createElement('td');
+              tdMeta.classList.add('celula-meta');
+              const valor = String(meta).trim().toUpperCase();
+
+              if (valor === 'X') {
+                tdMeta.innerHTML = SVG_CHECK;
+                tdMeta.classList.add('metacumprida');
+              } else if (valor === 'A') {
+                tdMeta.innerHTML = SVG_ALERTA;
+                tdMeta.classList.add('metaalerta');
+              } else if (valor === '!') {
+                tdMeta.innerHTML = SVG_CRITICO;
+                tdMeta.classList.add('metacritica');
+              }
+
+              tr.appendChild(tdMeta);
+            });
+          }
+
+          tbody.appendChild(tr);
+        }
+      });
+    }
+
+    google.script.run
+      .withSuccessHandler(renderTable)
+      .getMetas();
+
+    function aplicarLayoutExportClone(clonedDoc) {
+      const exportW = 1080;
+      const colMeta = 46;
+      const colNome = exportW - 18 * colMeta;
+
+      const root = clonedDoc.getElementById('conteudo');
+      if (!root) return;
+
+      root.style.width = exportW + 'px';
+      root.style.maxWidth = exportW + 'px';
+      root.style.overflow = 'visible';
+      root.style.fontSize = '16px';
+      root.style.opacity = '1';
+      root.style.background = '#ffffff';
+
+      const table = clonedDoc.getElementById('tabelaMetas');
+      if (table) {
+        table.style.width = exportW + 'px';
+        table.style.tableLayout = 'fixed';
+      }
+
+      clonedDoc.querySelectorAll('#tabelaMetas col.col-meta').forEach(col => {
+        col.style.width = colMeta + 'px';
+      });
+
+      const colNomeEl = clonedDoc.querySelector('#tabelaMetas col.col-nome');
+      if (colNomeEl) colNomeEl.style.width = colNome + 'px';
+
+      clonedDoc.querySelectorAll('#tabelaMetas th:first-child, #tabelaMetas td.nome').forEach(el => {
+        el.style.width = colNome + 'px';
+        el.style.minWidth = colNome + 'px';
+        el.style.maxWidth = colNome + 'px';
+        el.style.boxSizing = 'border-box';
+      });
+
+      clonedDoc.querySelectorAll('#tabelaMetas th:not(:first-child), #tabelaMetas td.celula-meta').forEach(el => {
+        el.style.width = colMeta + 'px';
+        el.style.minWidth = colMeta + 'px';
+        el.style.maxWidth = colMeta + 'px';
+        el.style.padding = '8px 2px';
+        el.style.boxSizing = 'border-box';
+        el.style.lineHeight = '0';
+      });
+
+      clonedDoc.querySelectorAll('#tabelaMetas td.celula-meta svg').forEach(svg => {
+        svg.setAttribute('width', '18');
+        svg.setAttribute('height', '18');
+        svg.style.width = '18px';
+        svg.style.height = '18px';
+        svg.style.display = 'block';
+        svg.style.margin = '0 auto';
+      });
+
+      // Formato WhatsApp (1080x1800): se o conteúdo for mais baixo que isso,
+      // aumenta a altura das linhas para preencher, em vez de esticar a imagem.
+      const alturaAlvo = 1800;
+      const sobra = alturaAlvo - root.getBoundingClientRect().height;
+      const linhas = Array.from(clonedDoc.querySelectorAll('#tabelaMetas tbody tr'))
+        .filter(tr => !tr.classList.contains('separador'));
+      if (sobra > 0 && linhas.length) {
+        const alturas = linhas.map(tr => tr.getBoundingClientRect().height);
+        const extra = sobra / linhas.length;
+        linhas.forEach((tr, i) => {
+          tr.style.height = (alturas[i] + extra) + 'px';
+        });
+      }
+    }
+
+    document.getElementById('btnSalvarImagem').addEventListener('click', () => {
+      const btn = document.getElementById('btnSalvarImagem');
+      const conteudo = document.getElementById('conteudo');
+
+      btn.textContent = 'Aguarde...';
+      btn.disabled = true;
+
+      html2canvas(conteudo, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        scrollY: -window.scrollY,
+        onclone: aplicarLayoutExportClone
+      }).then(canvas => {
+        if (!canvas.width || !canvas.height) {
+          throw new Error('Captura vazia');
+        }
+
+        const finalCanvas = document.createElement('canvas');
+        // 1080x1800 (formato WhatsApp), sem distorcer. Se houver mais conteúdo
+        // do que cabe em 1800px, a imagem cresce na altura.
+        const larguraFinal = 1080;
+        const alturaConteudo = Math.round(canvas.height * larguraFinal / canvas.width);
+        const alturaFinal = Math.max(1800, alturaConteudo);
+        finalCanvas.width = larguraFinal;
+        finalCanvas.height = alturaFinal;
+
+        const ctx = finalCanvas.getContext('2d');
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, larguraFinal, alturaFinal);
+        ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, larguraFinal, alturaConteudo);
+
+        const link = document.createElement('a');
+        link.download = 'Controle_de_Metas.png';
+        link.href = finalCanvas.toDataURL('image/png');
+        link.click();
+
+        btn.textContent = 'Salvar Imagem';
+        btn.disabled = false;
+      }).catch(() => {
+        btn.textContent = 'Salvar Imagem';
+        btn.disabled = false;
+        alert('Não foi possível gerar a imagem. Tente novamente.');
+      });
+    });
+  </script>
+
+</body>
+</html>
