@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>[DEV] Prévia da exportação</title>
+  <!-- Gera a imagem de exportação com os dados falsos e mostra aqui, em vez de baixar. -->
+  <script type="importmap">{ "imports": { "/js/dados.js": "/dev/dados-falso.js" } }</script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/css/estilo.css" />
+  <style>body { background: #777; } #previa { display: block; margin: 8px auto; height: calc(100vh - 16px); }</style>
+</head>
+<body>
+  <p id="info" style="color:#fff;text-align:center">Gerando…</p>
+  <script type="module">
+    import { exportarImagem } from '/js/exportar.js';
+    import { montarTabela } from '/js/regras.js';
+    import { carregarBase } from '/dev/dados-falso.js';
+    const extra = Number(new URLSearchParams(location.search).get('extra') || 0);
+    const base = await carregarBase();
+    for (let i = 0; i < extra; i++) base.participantes.push({ id: 1000 + i, nome: `PESSOA EXTRA ${i + 1}`, turma_id: 1, ordem: 100 + i, ativo: true, metas: { 1: 'ok' } });
+    let href;
+    const clicar = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { if (this.download) href = this.href; else clicar.call(this); };
+    const dims = await exportarImagem(montarTabela(base.turmas, base.participantes));
+    document.getElementById('info').textContent = `${dims.largura} × ${dims.altura}`;
+    const img = new Image();
+    img.id = 'previa';
+    img.src = href;
+    document.body.append(img);
+  </script>
+</body>
+</html>
