@@ -4,7 +4,7 @@
     {
       "name": "site-local",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765"],
+      "runtimeArgs": ["dev/servidor.py"],
       "port": 8765
     }
   ]

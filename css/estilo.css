@@ -127,7 +127,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-
   font-size: 0.75rem; font-weight: 600; letter-spacing: 1px;
   padding: 10px 2px; text-align: center;
 }
-.tabela-metas th:first-child { text-align: left; padding-left: 14px; letter-spacing: 2px; }
+.tabela-metas th:first-child { text-align: left; padding-left: 14px; letter-spacing: 2px; position: sticky; left: 0; z-index: 2; }
 .tabela-metas td { border-top: 1px solid var(--linha); border-left: 1px solid var(--linha); text-align: center; padding: 0; height: 40px; }
 .tabela-metas td.nome {
   text-align: left; padding: 6px 14px; border-left: none;
@@ -155,6 +155,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-
   font-weight: 700; font-size: 1.1rem; letter-spacing: 4px; text-transform: uppercase;
   padding: 12px; border: none; text-align: center;
 }
+.tabela-metas tr.tarja td span { position: sticky; left: 12px; right: 12px; display: inline-block; }
 .tabela-metas tr.separador td { border: none; border-top: 3px solid var(--dourado); height: 0; padding: 0; }
 .tabela-metas tr.vencedores td { padding: 14px 18px; background: #fbf8f1; text-align: left; border-left: none; }
 .vencedores-nomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 18px; }
@@ -224,4 +225,6 @@ textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: 0
   .tabela-metas col.col-nome { width: 150px; }
   .tabela-metas td.nome { font-size: 0.85rem; padding: 6px 10px; }
   .vencedores-nomes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabela-metas tr.tarja td { text-align: left; font-size: 0.95rem; }
+  .tabela-metas tr.vencedores td > div { position: sticky; left: 12px; width: calc(100vw - 64px); }
 }
