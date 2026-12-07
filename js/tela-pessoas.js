@@ -1,5 +1,6 @@
 // Tela Pessoas: cadastro de participantes e mínimo de metas por turma.
-import { carregarBase, salvarParticipante, salvarTurma, reordenar } from './dados.js';
+import { carregarBase, salvarParticipante, salvarTurma, trocarOrdem } from './dados.js';
+import { vizinho } from './regras.js';
 import { avisar, el } from './ui.js';
 
 export async function render(main) {
@@ -25,15 +26,10 @@ export async function render(main) {
     .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome, 'pt-BR'));
 
   function mover(turmaId, id, direcao) {
-    const ids = doTurma(turmaId, true).map(p => p.id);
-    const i = ids.indexOf(id);
-    const j = i + direcao;
-    if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    // A ordem é global; mantém as outras turmas antes/depois conforme a ordem das turmas.
-    const todas = [...base.turmas].sort((a, b) => a.ordem - b.ordem)
-      .flatMap(t => (t.id === turmaId ? ids : doTurma(t.id, true).map(p => p.id)));
-    executar(() => reordenar(todas));
+    const lista = doTurma(turmaId, true);
+    const outro = vizinho(lista, id, direcao);
+    if (!outro) return;
+    executar(() => trocarOrdem(lista.find(p => p.id === id), outro, direcao));
   }
 
   function renomear(p) {

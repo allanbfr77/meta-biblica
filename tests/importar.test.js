@@ -40,3 +40,11 @@ test('nome na coluna A e pessoa antes de cabeçalho vai para Outras Turmas com a
   ]);
   assert.equal(r.avisos.length, 1);
 });
+
+test('arquivo em Windows-1252 (Excel) mantém os acentos', async () => {
+  const { decodificarCsv } = await import('../js/importar.js');
+  const bytes = Uint8Array.from([0x4c, 0xe9, 0x6f, 0x3b, 0x58]); // "Léo;X" em Windows-1252
+  assert.equal(decodificarCsv(bytes), 'Léo;X');
+  const utf8 = new TextEncoder().encode('﻿João;X');
+  assert.equal(decodificarCsv(utf8), 'João;X');
+});

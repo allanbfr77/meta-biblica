@@ -24,7 +24,7 @@ Só o administrador entra (com e-mail e senha). Os participantes veem apenas a i
    ```sql
    insert into admins (email) values ('seu-email@exemplo.com');
    ```
-4. (Opcional) Para conferir as regras de segurança, abra [`sql/verificar.sql`](sql/verificar.sql), cole no SQL Editor e rode. Nas mensagens devem aparecer duas linhas começando com `OK:`. Nada é gravado.
+4. (Opcional) Para conferir as regras de segurança, abra [`sql/verificar.sql`](sql/verificar.sql), cole no SQL Editor e rode. Se terminar com **Success**, está tudo certo (se algo falhar, aparece um erro começando com `FALHA:`). Nada é gravado.
 
 ### 4. Ligar o site ao Supabase
 1. **Project Settings → API** (ou **Data API**): copie a **Project URL** e a chave **anon public**.

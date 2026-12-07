@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-07T21:51:13.813Z",
+        "reason": "brand font of invbotafogo.com.br, measured from the live site; approved design spec requires following that site's identity"
+      }
+    ]
+  }
+}

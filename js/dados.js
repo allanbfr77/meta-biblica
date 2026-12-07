@@ -1,5 +1,6 @@
 // Todo acesso ao Supabase passa por aqui. Erros viram Error com mensagem em português.
 import { supabase, configurado } from './supabase.js';
+import { buscarTodas } from './paginar.js';
 
 export { configurado };
 export const MSG_SEM_CONFIG = 'O site ainda não foi configurado: preencha SUPABASE_URL e SUPABASE_ANON_KEY em js/config.js.';
@@ -48,8 +49,9 @@ export async function ehAdmin() {
 export async function carregarBase() {
   const [turmas, participantes, metas] = await Promise.all([
     q(supabase.from('turmas').select('*').order('ordem')),
-    q(supabase.from('participantes').select('*').order('ordem')),
-    q(supabase.from('metas').select('participante_id, posicao, status')),
+    buscarTodas((de, ate) => q(supabase.from('participantes').select('*').order('id').range(de, ate))),
+    buscarTodas((de, ate) => q(supabase.from('metas').select('participante_id, posicao, status')
+      .order('participante_id').order('posicao').range(de, ate))),
   ]);
   const porPessoa = new Map(participantes.map(p => [p.id, { ...p, metas: {} }]));
   for (const m of metas) {
@@ -78,10 +80,12 @@ export async function salvarParticipante({ id, nome, turma_id, ordem, ativo }) {
   else await q(supabase.from('participantes').insert(linha));
 }
 
-export async function reordenar(ids) {
-  for (let i = 0; i < ids.length; i++) {
-    await q(supabase.from('participantes').update({ ordem: i + 1 }).eq('id', ids[i]));
-  }
+// Troca a posição de duas pessoas na ordem (só duas gravações).
+// direcao: -1 = a sobe para antes de b; 1 = a desce para depois de b.
+export async function trocarOrdem(a, b, direcao) {
+  const novaA = a.ordem === b.ordem ? b.ordem + direcao : b.ordem;
+  await q(supabase.from('participantes').update({ ordem: novaA }).eq('id', a.id));
+  await q(supabase.from('participantes').update({ ordem: a.ordem }).eq('id', b.id));
 }
 
 // ── Mês ─────────────────────────────────────────────────────────────────
@@ -99,22 +103,15 @@ export async function listarMeses() {
 }
 
 export async function resumoDosMeses() {
-  return q(supabase.from('mes_participantes').select('mes_id, participante_id, reagiu'));
+  return buscarTodas((de, ate) => q(supabase.from('mes_participantes')
+    .select('mes_id, participante_id, reagiu').order('mes_id').order('participante_id').range(de, ate)));
 }
 
-// itens: [{ participante_id, reagiu }]
+// itens: [{ participante_id, reagiu }]. Grava remetente e lista numa única operação no banco.
 export async function salvarMes(ano, mes, remetenteId, itens) {
-  const existente = await q(supabase.from('meses').select('id, fechado').match({ ano, mes }).maybeSingle());
-  if (existente?.fechado) throw new Error('Este mês já está fechado. Reabra para editar.');
-  const { id } = await q(supabase.from('meses')
-    .upsert({ ano, mes, remetente_id: remetenteId }, { onConflict: 'ano,mes' })
-    .select('id').single());
-  await q(supabase.from('mes_participantes').delete().eq('mes_id', id));
-  if (itens.length) {
-    await q(supabase.from('mes_participantes')
-      .insert(itens.map(i => ({ mes_id: id, participante_id: i.participante_id, reagiu: i.reagiu }))));
-  }
-  return id;
+  return q(supabase.rpc('salvar_mes', {
+    p_ano: ano, p_mes: mes, p_remetente_id: remetenteId, p_itens: itens,
+  }));
 }
 
 export async function fecharMes(mesId, celulas) {

@@ -38,3 +38,12 @@ test('montarTabela separa vencedores só na turma que agrupa', () => {
   assert.deepEqual(r[1].linhas.map(x => x.nome), ['Jair']);
   assert.deepEqual(r[1].vencedores.map(x => x.nome), ['Celiana']);
 });
+
+test('vizinho para subir/descer na lista', async () => {
+  const { vizinho } = await import('../js/regras.js');
+  const lista = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  assert.equal(vizinho(lista, 2, -1).id, 1);
+  assert.equal(vizinho(lista, 2, 1).id, 3);
+  assert.equal(vizinho(lista, 1, -1), null);
+  assert.equal(vizinho(lista, 3, 1), null);
+});

@@ -43,3 +43,9 @@ export function montarTabela(turmas, participantes) {
       };
     });
 }
+
+// Item vizinho (direcao -1 = anterior, 1 = seguinte) na lista já ordenada, ou null na ponta.
+export function vizinho(lista, id, direcao) {
+  const i = lista.findIndex(x => x.id === id);
+  return lista[i + direcao] ?? null;
+}

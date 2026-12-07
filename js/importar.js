@@ -5,6 +5,17 @@ const OUTRAS = 'Outras Turmas';
 const SEGUNDA = 'Segunda Leitura';
 const STATUS = { X: 'ok', A: 'alerta', '!': 'critico' };
 
+// Bytes do arquivo → texto. Tenta UTF-8; se não for válido (ex.: CSV salvo pelo Excel), usa Windows-1252.
+export function decodificarCsv(bytes) {
+  let texto;
+  try {
+    texto = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    texto = new TextDecoder('windows-1252').decode(bytes);
+  }
+  return texto.replace(/^﻿/, '');
+}
+
 function detectarSeparador(texto) {
   const primeira = texto.split(/\r?\n/, 1)[0];
   const contar = c => primeira.split(c).length - 1;

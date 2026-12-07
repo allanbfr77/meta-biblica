@@ -19,11 +19,15 @@ function mesInicialPadrao() {
 export async function render(main) {
   const base = await carregarBase();
   const porId = new Map(base.participantes.map(p => [p.id, p]));
+  const ordemTurma = p => base.turmas.find(t => t.id === p.turma_id)?.ordem ?? 0;
   let { ano, mes } = mesInicialPadrao();
   let estado; // { mes, remetenteId, lista: Map<id, reagiu>, fechado, podeReabrir }
 
+  let pedido = 0; // descarta respostas antigas se o mês for trocado rápido
   async function carregar() {
+    const meu = ++pedido;
     const [{ mes: linha, itens }, meses] = await Promise.all([carregarMes(ano, mes), listarMeses()]);
+    if (meu !== pedido) return;
     const ultimoFechado = meses.find(m => m.fechado);
     estado = {
       mes: linha,
@@ -35,12 +39,12 @@ export async function render(main) {
       podeReabrir: !!linha?.fechado && ultimoFechado?.id === linha.id,
     };
     desenhar();
-    desenharHistorico(meses);
+    desenharHistorico(meses).catch(e => avisar(e.message));
   }
 
   const itensAtuais = () => [...estado.lista].map(([id, reagiu]) => ({ participante: porId.get(id), reagiu }))
     .filter(i => i.participante)
-    .sort((a, b) => a.participante.turma_id - b.participante.turma_id || a.participante.ordem - b.participante.ordem);
+    .sort((a, b) => ordemTurma(a.participante) - ordemTurma(b.participante) || a.participante.ordem - b.participante.ordem);
 
   // ── Cabeçalho fixo ──
   const seletorMes = el('input', {

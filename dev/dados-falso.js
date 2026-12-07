@@ -67,13 +67,17 @@ export async function salvarParticipante(p) {
   if (p.id) Object.assign(participantes.find(x => x.id === p.id), p);
   else participantes.push({ ...p, id: proxId++, metas: {}, ativo: p.ativo ?? true });
 }
-export async function reordenar(ids) {
+export async function trocarOrdem(a, b) {
   await espera();
-  ids.forEach((id, i) => { participantes.find(x => x.id === id).ordem = i + 1; });
+  const pa = participantes.find(x => x.id === a.id);
+  const pb = participantes.find(x => x.id === b.id);
+  [pa.ordem, pb.ordem] = [b.ordem, a.ordem];
 }
 
 export async function carregarMes(ano, mes) {
   await espera();
+  // Teste: window.atrasoProximoMes = ms deixa a próxima resposta mais lenta.
+  if (window.atrasoProximoMes) { const ms = window.atrasoProximoMes; window.atrasoProximoMes = 0; await new Promise(r => setTimeout(r, ms)); }
   const m = meses.find(x => x.ano === ano && x.mes === mes);
   if (!m) return { mes: null, itens: [] };
   return { mes: copia(m), itens: copia(mesParticipantes.filter(x => x.mes_id === m.id)) };

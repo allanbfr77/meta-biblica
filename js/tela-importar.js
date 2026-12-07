@@ -1,6 +1,6 @@
 // Tela Importar: carga inicial, uma única vez, a partir do CSV da planilha antiga.
 import { importarPlanilha } from './dados.js';
-import { parseCsv, interpretarPlanilha } from './importar.js';
+import { parseCsv, interpretarPlanilha, decodificarCsv } from './importar.js';
 import { montarTabela, venceu } from './regras.js';
 import { desenharTabela } from './tela-tabela.js';
 import { avisar, el } from './ui.js';
@@ -13,7 +13,7 @@ export async function render(main) {
 
   arquivo.addEventListener('change', async () => {
     const f = arquivo.files[0];
-    if (f) texto.value = await f.text();
+    if (f) texto.value = decodificarCsv(new Uint8Array(await f.arrayBuffer()));
   });
 
   function preVisualizar() {

@@ -57,7 +57,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.admins where email = auth.jwt() ->> 'email');
+  select exists (select 1 from public.admins where lower(email) = lower(auth.jwt() ->> 'email'));
 $$;
 
 alter table public.admins enable row level security;
@@ -93,6 +93,9 @@ begin
   if v_mes.ano * 12 + v_mes.mes < 2027 * 12 + 1 then
     raise exception 'Só pode fechar a partir de janeiro/2027';
   end if;
+  if exists (select 1 from public.meses where fechado and ano * 12 + mes > v_mes.ano * 12 + v_mes.mes) then
+    raise exception 'Já existe um mês posterior fechado; reabra-o antes de fechar este';
+  end if;
 
   for c in select * from jsonb_array_elements(coalesce(p_celulas, '[]'::jsonb)) loop
     begin
@@ -104,6 +107,37 @@ begin
   end loop;
 
   update public.meses set fechado = true, fechado_em = now() where id = p_mes_id;
+end;
+$$;
+
+-- ── Salvar mês aberto: remetente e lista de quem reagiu, tudo de uma vez ──
+-- p_itens: [{ "participante_id": 1, "reagiu": true }]
+create or replace function public.salvar_mes(p_ano int, p_mes int, p_remetente_id bigint, p_itens jsonb)
+returns bigint
+language plpgsql
+set search_path = public
+as $$
+declare
+  v_id bigint;
+  v_fechado boolean;
+begin
+  if not public.eh_admin() then raise exception 'Sem permissão'; end if;
+  if p_ano * 12 + p_mes < 2027 * 12 + 1 then
+    raise exception 'A contagem mensal começa em janeiro/2027';
+  end if;
+
+  insert into public.meses (ano, mes, remetente_id) values (p_ano, p_mes, p_remetente_id)
+  on conflict (ano, mes) do nothing;
+  select id, fechado into v_id, v_fechado from public.meses where ano = p_ano and mes = p_mes for update;
+  if v_fechado then raise exception 'Este mês já está fechado. Reabra para editar.'; end if;
+
+  update public.meses set remetente_id = p_remetente_id where id = v_id;
+  delete from public.mes_participantes where mes_id = v_id;
+  insert into public.mes_participantes (mes_id, participante_id, reagiu)
+  select v_id, (i ->> 'participante_id')::bigint, coalesce((i ->> 'reagiu')::boolean, false)
+  from jsonb_array_elements(coalesce(p_itens, '[]'::jsonb)) as i;
+
+  return v_id;
 end;
 $$;
 
@@ -174,9 +208,11 @@ $$;
 
 revoke execute on function public.fechar_mes(bigint, jsonb) from anon, public;
 revoke execute on function public.reabrir_mes(bigint) from anon, public;
+revoke execute on function public.salvar_mes(int, int, bigint, jsonb) from anon, public;
 revoke execute on function public.importar_planilha(jsonb) from anon, public;
 grant execute on function public.fechar_mes(bigint, jsonb) to authenticated;
 grant execute on function public.reabrir_mes(bigint) to authenticated;
+grant execute on function public.salvar_mes(int, int, bigint, jsonb) to authenticated;
 grant execute on function public.importar_planilha(jsonb) to authenticated;
 
 -- ── Turmas iniciais ─────────────────────────────────────────────────────
