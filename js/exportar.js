@@ -1,5 +1,5 @@
 // Gera a imagem da tabela para o WhatsApp: 1080 px de largura, no mínimo 1800 de altura, sem distorcer.
-import { desenharTabela, desenharLegenda } from './tela-tabela.js';
+import { desenharTabela } from './tela-tabela.js';
 import { el } from './ui.js';
 
 const LARGURA = 1080;
@@ -23,8 +23,7 @@ function montarConteudo(grupos) {
       el('div', { class: 'exportar-sub' }, 'Controle de Metas'),
       el('div', { class: 'exportar-titulo' }, 'Leitura Bíblica')),
     el('div', { class: 'exportar-corpo' },
-      desenharTabela(grupos, { editavel: false }),
-      desenharLegenda()));
+      desenharTabela(grupos, { editavel: false })));
 }
 
 // Se o conteúdo for mais baixo que 1800 px, as linhas crescem para preencher.
