@@ -87,7 +87,7 @@ h2 { font-size: 1.1rem; margin: 28px 0 12px; }
 .botao-pequeno { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; }
 .botao-perigo { border-color: var(--vermelho); color: var(--vermelho); }
 
-input[type=text], input[type=email], input[type=password], input[type=number], select, textarea {
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=month], input[type=file], select, textarea {
   font: 500 1rem 'Montserrat', sans-serif;
   padding: 10px 12px;
   min-height: 44px;
@@ -148,6 +148,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-
   display: flex; align-items: center; justify-content: center; padding: 0;
 }
 .celula-botao:hover { background: rgba(230, 178, 62, 0.15); }
+.celula-num { display: none; }
 .icone { width: 18px; height: 18px; display: block; margin: 0 auto; }
 
 .tabela-metas tr.tarja td {
@@ -211,6 +212,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-
 }
 .pessoa.inativa { opacity: 0.55; }
 .pessoa-acoes { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.pessoa-acoes .pessoa-turma { min-height: 36px; width: auto; }
 .form-linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
 .form-linha label { flex: 1 1 200px; }
 
@@ -218,15 +220,108 @@ label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-
 .avisos-import { color: #8a5a00; background: #fff6e0; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
 textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
 
+@media (pointer: coarse) {
+  .botao-pequeno { min-height: 44px; min-width: 44px; }
+}
+
+::selection { background: var(--dourado-claro); color: var(--escuro); }
+
+/* ── Celular (iPhone 14: 390 px · Poco X6 Pro: 412 px) ── */
 @media (max-width: 640px) {
-  .topo { padding: 12px; }
-  .topo-titulo { font-size: 1.1rem; }
-  .nav a, .nav-sair { padding: 8px 10px; font-size: 0.85rem; }
-  .tabela-metas col.col-nome { width: 150px; }
-  .tabela-metas td.nome { font-size: 0.85rem; padding: 6px 10px; }
+  /* Topo enxuto e navegação fixa embaixo, ao alcance do polegar */
+  .topo { padding: max(12px, env(safe-area-inset-top)) 16px 12px; }
+  .topo-titulo { font-size: 1.05rem; }
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+    background: var(--escuro); border-top: 2px solid var(--dourado);
+    padding: 6px max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+  }
+  .nav a, .nav-sair {
+    min-height: 50px; padding: 0 2px; border-radius: 10px; font-size: 0.8rem;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .nav a.ativo { background: rgba(230, 178, 62, 0.18); color: var(--dourado-claro); }
+  .nav-sair { color: #cfc8bb; }
+  .conteudo { padding: 16px 12px calc(96px + env(safe-area-inset-bottom)); }
+  .aviso { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .cartao { padding: 16px; }
+  h1 { font-size: 1.15rem !important; }
+
+  /* Tabela de metas: cada pessoa vira um bloco com as 18 metas em 2 linhas de 9 (sem rolagem lateral) */
+  .tabela-rolagem:has(> .tabela-metas) { overflow: visible; border: none; background: none; border-radius: 0; }
+  .tabela-rolagem > .tabela-metas, .tabela-rolagem > .tabela-metas tbody { display: block; min-width: 0; width: 100%; }
+  .tabela-rolagem > .tabela-metas colgroup, .tabela-rolagem > .tabela-metas thead { display: none; }
+  .tabela-rolagem > .tabela-metas tr {
+    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px;
+    padding: 10px 10px 12px; background: var(--branco); border: 1px solid var(--linha); border-top: none;
+  }
+  .tabela-rolagem > .tabela-metas tr.par { background: #faf9f6; }
+  .tabela-rolagem > .tabela-metas td {
+    height: 40px; border: 1px solid var(--linha); border-radius: 6px; background: var(--branco);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tabela-rolagem > .tabela-metas tr.par td { background: var(--branco); }
+  .tabela-rolagem > .tabela-metas td.nome, .tabela-rolagem > .tabela-metas tr.par td.nome {
+    grid-column: 1 / -1; height: auto; justify-content: flex-start; position: static;
+    border: none; border-radius: 0; background: none; padding: 0 2px 2px; font-size: 0.95rem; white-space: normal;
+  }
+  .tabela-rolagem > .tabela-metas td.venci-linha { grid-column: 1 / -1; letter-spacing: 3px; }
+  .tabela-rolagem > .tabela-metas .celula-botao { height: 100%; border-radius: 6px; }
+  .tabela-rolagem > .tabela-metas .celula-num { display: block; font-size: 0.72rem; font-weight: 600; color: #8a8276; }
+  .tabela-rolagem > .tabela-metas tr.tarja { display: block; padding: 0; border: none; background: none; margin-top: 16px; }
+  .tabela-rolagem > .tabela-metas tr.tarja:first-child { margin-top: 0; }
+  .tabela-rolagem > .tabela-metas tr.tarja td {
+    display: block; height: auto; border: none; border-radius: var(--raio) var(--raio) 0 0;
+    background: var(--escuro); text-align: left; font-size: 0.95rem; letter-spacing: 3px; padding: 14px;
+  }
+  .tabela-rolagem > .tabela-metas tr.tarja td span { position: static; }
+  .tabela-rolagem > .tabela-metas tr.separador { display: block; padding: 0; border: none; background: none; }
+  .tabela-rolagem > .tabela-metas tr.separador td { display: block; height: 0; border: none; border-top: 3px solid var(--dourado); border-radius: 0; }
+  .tabela-rolagem > .tabela-metas tr.vencedores { display: block; padding: 0; }
+  .tabela-rolagem > .tabela-metas tr.vencedores td { display: block; height: auto; border: none; border-radius: 0; background: #fbf8f1; padding: 14px; }
+  .tabela-rolagem > .tabela-metas tr.vencedores td > div { position: static; width: auto; }
   .vencedores-nomes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tabela-metas tr.tarja td { text-align: left; font-size: 0.95rem; }
-  .tabela-metas tr.vencedores td > div { position: sticky; left: 12px; width: calc(100vw - 64px); }
+
+  /* Previsão de término: uma pessoa por linha, em dois níveis */
+  .previsao thead { display: none; }
+  .previsao, .previsao tbody { display: block; }
+  .previsao tr { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; row-gap: 3px; padding: 10px 14px; border-bottom: 1px solid var(--linha); }
+  .previsao td { border: none; padding: 0; white-space: normal; font-size: 0.9rem; }
+  .previsao td.previsao-nome { grid-column: 1 / 3; grid-row: 1; }
+  .previsao td.previsao-fim { grid-column: 3; grid-row: 1; text-align: right; }
+  .previsao td:nth-child(2) { grid-row: 2; grid-column: 1; text-align: left; color: var(--texto-suave); }
+  .previsao td:nth-child(2)::before { content: 'Meta '; }
+  .previsao td:nth-child(3) { grid-row: 2; grid-column: 2; }
+  .previsao td:nth-child(4) { grid-row: 2; grid-column: 3; text-align: right; color: var(--texto-suave); }
+  .previsao tr.previsao-turma { display: block; padding: 0; border: none; }
+  .previsao tr.previsao-turma td { display: block; padding: 8px 14px; }
+
+  /* Plano de leitura */
+  .plano-completo { padding: 12px 14px; }
+  .plano-completo summary { min-height: 44px; display: flex; align-items: center; }
+  .plano-completo > .plano-coluna { display: block; min-width: 0; margin: 0; }
+  .plano-pdf-campos label { flex: 1 1 100%; }
+  .plano-pdf-botoes .botao { flex: 1 1 0; }
+
+  /* Mensal */
+  .resumo-mes { grid-template-columns: 1fr 1fr; }
+  .resumo-mes div { border-bottom: 1px solid var(--linha); }
+  .resumo-mes div:nth-child(2n) { border-right: none; }
+  .resumo-mes .faltaram { grid-column: 1 / -1; border-right: none; border-bottom: none; }
+  .barra-grupo .botao { flex: 1 1 0; }
+  .item-mes label { min-height: 44px; }
+  .historico:not(.previsao) thead { display: none; }
+  .historico:not(.previsao), .historico:not(.previsao) tbody, .historico:not(.previsao) tr { display: block; }
+  .historico:not(.previsao) tr { padding: 10px 14px; border-bottom: 1px solid var(--linha); }
+  .historico:not(.previsao) td { display: flex; justify-content: space-between; gap: 12px; border: none; padding: 3px 0; text-align: right; }
+  .historico:not(.previsao) td::before { content: attr(data-label); font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--texto-suave); text-align: left; }
+  .historico:not(.previsao) td:first-child { font-weight: 700; }
+
+  /* Pessoas: nome em cima, turma e botões embaixo */
+  .pessoa { grid-template-columns: 1fr; padding: 12px; }
+  .pessoa-acoes { justify-content: flex-start; gap: 6px; }
+  .pessoa-acoes .pessoa-turma { order: -1; flex: 1 1 100%; width: 100%; min-height: 44px; }
 }
 
 /* ── Exportação (imagem 1080 px) — vem por último para valer em qualquer tela ── */
@@ -270,7 +365,8 @@ textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: 0
 
 .plano-pdf { margin: 14px 0 4px; padding: 14px; background: var(--off); border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
 .plano-pdf-campos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.plano-pdf-campos label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; }
-.plano-pdf-campos input { width: 180px; }
+.plano-pdf-campos label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; flex: 0 1 200px; }
+.plano-pdf-botoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.plano-pdf-dica { margin: 0; font-size: 0.8rem; color: var(--texto-suave); }
 .plano-pdf-info { font-size: 0.85rem; color: var(--texto-suave); }
 .plano-pdf-info.erro { color: var(--vermelho); }

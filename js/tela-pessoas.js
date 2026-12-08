@@ -39,7 +39,7 @@ export async function render(main) {
   }
 
   function linhaPessoa(p, turma, i, total) {
-    const trocarTurma = el('select', { 'aria-label': `Turma de ${p.nome}`, class: 'botao-pequeno', style: 'min-height:36px;width:auto' },
+    const trocarTurma = el('select', { 'aria-label': `Turma de ${p.nome}`, class: 'botao-pequeno pessoa-turma' },
       base.turmas.map(t => el('option', { value: t.id, selected: t.id === p.turma_id }, t.nome)));
     trocarTurma.addEventListener('change', () => {
       const turma_id = Number(trocarTurma.value);

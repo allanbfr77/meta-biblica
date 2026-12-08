@@ -24,7 +24,7 @@ function celula(participante, posicao, editavel) {
       class: 'celula-botao', type: 'button',
       'data-pid': participante.id, 'data-pos': posicao,
       'aria-label': `${participante.nome}, meta ${posicao}: ${status ? { ok: 'cumprida', alerta: 'alerta', critico: 'crítico' }[status] : 'vazia'}`,
-    }, icone(status)));
+    }, status ? icone(status) : el('span', { class: 'celula-num', 'aria-hidden': 'true' }, String(posicao))));
   } else if (status) {
     td.append(icone(status));
   }
@@ -110,7 +110,8 @@ function desenharPlanoCompleto(mesAtual) {
   const inicio = el('input', { type: 'month', value: paraInput(mesAtual), required: true });
   const fim = el('input', { type: 'month', value: paraInput(somarMeses(mesAtual, 17)), required: true });
   const info = el('span', { class: 'plano-pdf-info' });
-  const botao = el('button', { class: 'botao botao-primario', type: 'button' }, 'Gerar PDF');
+  const botaoPdf = el('button', { class: 'botao botao-primario', type: 'button' }, 'Gerar PDF');
+  const botaoImagem = el('button', { class: 'botao', type: 'button' }, 'Gerar imagem');
   let fimEditado = false;
 
   const atualizarInfo = () => {
@@ -130,31 +131,36 @@ function desenharPlanoCompleto(mesAtual) {
   fim.addEventListener('change', () => { fimEditado = true; atualizarInfo(); });
   atualizarInfo();
 
-  botao.addEventListener('click', async () => {
+  const gerar = (botao, acao, falha) => botao.addEventListener('click', async () => {
     const a = deInput(inicio.value), b = deInput(fim.value);
     if (!a || !b) { avisar('Escolha o mês de início e o mês final.'); return; }
-    botao.disabled = true;
+    const texto = botao.textContent;
+    botaoPdf.disabled = botaoImagem.disabled = true;
     botao.textContent = 'Gerando…';
     try {
-      const { baixarPdfPlano } = await import('./pdf-plano.js');
-      await baixarPdfPlano(a, b);
+      await acao(a, b);
     } catch (erro) {
-      avisar(erro.message || 'Não foi possível gerar o PDF.');
+      avisar(erro.message || falha);
     } finally {
-      botao.disabled = false;
-      botao.textContent = 'Gerar PDF';
+      botaoPdf.disabled = botaoImagem.disabled = false;
+      botao.textContent = texto;
     }
   });
+  gerar(botaoPdf, async (a, b) => (await import('./pdf-plano.js')).baixarPdfPlano(a, b), 'Não foi possível gerar o PDF.');
+  gerar(botaoImagem, async (a, b) => (await import('./imagem-plano.js')).compartilharImagemPlano(a, b), 'Não foi possível gerar a imagem.');
 
   return el('details', { class: 'plano-completo' },
     el('summary', {}, 'Ver o plano de leitura completo (18 metas)'),
     el('div', { class: 'plano-pdf' },
-      el('strong', {}, 'Gerar o plano em PDF (folha A4)'),
+      el('strong', {}, 'Gerar o plano'),
       el('div', { class: 'plano-pdf-campos' },
         el('label', {}, 'Mês de início', inicio),
-        el('label', {}, 'Mês final', fim),
-        botao),
-      info),
+        el('label', {}, 'Mês final', fim)),
+      info,
+      el('div', { class: 'plano-pdf-botoes' },
+        botaoPdf,
+        botaoImagem),
+      el('p', { class: 'plano-pdf-dica' }, 'PDF: uma folha A4 para imprimir. Imagem: tamanho de tela de celular, para mandar no WhatsApp.')),
     ['AT', 'NT'].map(t => el('div', { class: 'plano-coluna' },
       el('h3', {}, t === 'AT' ? 'Antigo Testamento' : 'Novo Testamento'),
       el('ol', { start: PLANO.find(x => x.testamento === t).meta },

@@ -6,7 +6,7 @@ const LARGURA = 1080;
 const ALTURA_MINIMA = 1800;
 const HTML2CANVAS = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
 
-function carregarHtml2canvas() {
+export function carregarHtml2canvas() {
   if (window.html2canvas) return Promise.resolve(window.html2canvas);
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -36,13 +36,13 @@ function preencherAltura(conteudo) {
   linhas.forEach((tr, i) => { tr.style.height = `${alturas[i] + extra}px`; });
 }
 
-async function entregar(blob) {
-  const arquivo = new File([blob], 'Controle_de_Metas.png', { type: 'image/png' });
+export async function entregar(blob, nome = 'Controle_de_Metas.png', titulo = 'Controle de Metas') {
+  const arquivo = new File([blob], nome, { type: 'image/png' });
   // Compartilhar direto só no celular; no computador, baixa o arquivo.
   const celular = window.matchMedia('(pointer: coarse)').matches;
   if (celular && navigator.canShare?.({ files: [arquivo] })) {
     try {
-      await navigator.share({ files: [arquivo], title: 'Controle de Metas' });
+      await navigator.share({ files: [arquivo], title: titulo });
       return;
     } catch (erro) {
       if (erro.name === 'AbortError') return; // a pessoa fechou o compartilhamento

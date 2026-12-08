@@ -201,10 +201,12 @@ export async function render(main) {
           .map(i => ({ participante: porId.get(i.participante_id) || { id: i.participante_id, nome: '(removido)' }, reagiu: i.reagiu }));
         const r = resumoMes(itens, m.remetente_id);
         return el('tr', {},
-          el('td', {}, nomeDoMes(m.ano, m.mes)),
-          el('td', {}, porId.get(m.remetente_id)?.nome || '—'),
-          el('td', {}, r.interacoes), el('td', {}, r.total), el('td', {}, r.faltam),
-          el('td', {}, r.faltaram.join(', ') || '—'));
+          el('td', { 'data-label': 'Mês' }, nomeDoMes(m.ano, m.mes)),
+          el('td', { 'data-label': 'MSG VENCI' }, porId.get(m.remetente_id)?.nome || '—'),
+          el('td', { 'data-label': 'Interações' }, r.interacoes),
+          el('td', { 'data-label': 'Total' }, r.total),
+          el('td', { 'data-label': 'Faltam' }, r.faltam),
+          el('td', { 'data-label': '( = )' }, r.faltaram.join(', ') || '—'));
       })))));
   }
 
