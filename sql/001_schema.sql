@@ -215,6 +215,13 @@ grant execute on function public.reabrir_mes(bigint) to authenticated;
 grant execute on function public.salvar_mes(int, int, bigint, jsonb) to authenticated;
 grant execute on function public.importar_planilha(jsonb) to authenticated;
 
+-- Acesso às tabelas pela API só para quem está logado (as regras RLS acima limitam ao admin).
+-- Explícito para funcionar mesmo com "Grant API access to new tables automatically" desligado.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.eh_admin() to authenticated;
+
 -- ── Turmas iniciais ─────────────────────────────────────────────────────
 insert into public.turmas (nome, ordem, min_metas, agrupa_vencedores) values
   ('Outras Turmas', 1, 0, false),
