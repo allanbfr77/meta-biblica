@@ -8,6 +8,15 @@
         "value": "montserrat",
         "createdAt": "2026-12-07T21:51:13.813Z",
         "reason": "brand font of invbotafogo.com.br, measured from the live site; approved design spec requires following that site's identity"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "css/estilo.css"
+        ],
+        "createdAt": "2026-12-08T21:50:27.238Z",
+        "reason": "Claude triage: L280 is the gold VENCI separator line (border-radius: 0, a divider not a card accent); design approved by the user earlier"
       }
     ]
   }
