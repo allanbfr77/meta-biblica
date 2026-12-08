@@ -1,9 +1,9 @@
-// Gera a imagem da tabela para o WhatsApp: 1080 px de largura, no mínimo 1800 de altura, sem distorcer.
+// Gera a imagem da tabela para o WhatsApp: 1080 px de largura, no mínimo 1920 de altura (9:16), sem distorcer.
 import { desenharTabela } from './tela-tabela.js';
 import { el } from './ui.js';
 
 const LARGURA = 1080;
-const ALTURA_MINIMA = 1800;
+const ALTURA_MINIMA = 1920; // 9:16, formato de tela de celular
 const HTML2CANVAS = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
 
 export function carregarHtml2canvas() {
@@ -26,7 +26,7 @@ function montarConteudo(grupos) {
       desenharTabela(grupos, { editavel: false })));
 }
 
-// Se o conteúdo for mais baixo que 1800 px, as linhas crescem para preencher.
+// Se o conteúdo for mais baixo que 1920 px, as linhas crescem para preencher.
 function preencherAltura(conteudo) {
   const sobra = ALTURA_MINIMA - conteudo.getBoundingClientRect().height;
   const linhas = [...conteudo.querySelectorAll('.tabela-metas tbody tr')].filter(tr => !tr.classList.contains('separador'));
