@@ -1,7 +1,7 @@
 // Tela Tabela: tabela de metas editável + exportação.
 import { carregarBase, definirMeta, listarMeses } from './dados.js';
 import { montarTabela, nomeVermelho, venceu, TOTAL_METAS } from './regras.js';
-import { PLANO, proximoMesAberto, previsao } from './plano.js';
+import { PLANO, proximoMesAberto, previsao, somarMeses } from './plano.js';
 import { avisar, el, NOMES_MESES } from './ui.js';
 
 export const ICONES = {
@@ -91,13 +91,6 @@ function desenharPrevisao(grupos, mesAtual) {
     }
   }
 
-  const plano = el('details', { class: 'plano-completo' },
-    el('summary', {}, 'Ver o plano de leitura completo (18 metas)'),
-    ['AT', 'NT'].map(t => el('div', {},
-      el('h3', {}, t === 'AT' ? 'Antigo Testamento' : 'Novo Testamento'),
-      el('ol', { start: PLANO.find(x => x.testamento === t).meta },
-        PLANO.filter(x => x.testamento === t).map(x => el('li', {}, x.leitura))))));
-
   return [
     el('h2', {}, 'Plano de leitura · previsão de término'),
     el('p', { class: 'previsao-nota' },
@@ -105,8 +98,67 @@ function desenharPrevisao(grupos, mesAtual) {
     el('div', { class: 'tabela-rolagem' }, el('table', { class: 'historico previsao' },
       el('thead', {}, el('tr', {}, ['Nome', 'Meta', 'Lendo agora', 'Faltam', 'Termina em'].map(t => el('th', {}, t)))),
       corpo)),
-    plano,
   ];
+}
+
+// Plano completo + gerador do PDF (montado uma vez; não é redesenhado ao mudar a tabela).
+const doisDigitos = n => String(n).padStart(2, '0');
+const paraInput = ({ ano, mes }) => `${ano}-${doisDigitos(mes)}`;
+const deInput = v => { const [ano, mes] = v.split('-').map(Number); return ano && mes ? { ano, mes } : null; };
+
+function desenharPlanoCompleto(mesAtual) {
+  const inicio = el('input', { type: 'month', value: paraInput(mesAtual), required: true });
+  const fim = el('input', { type: 'month', value: paraInput(somarMeses(mesAtual, 17)), required: true });
+  const info = el('span', { class: 'plano-pdf-info' });
+  const botao = el('button', { class: 'botao botao-primario', type: 'button' }, 'Gerar PDF');
+  let fimEditado = false;
+
+  const atualizarInfo = () => {
+    const a = deInput(inicio.value), b = deInput(fim.value);
+    if (!a || !b) { info.textContent = ''; return; }
+    const meses = (b.ano * 12 + b.mes) - (a.ano * 12 + a.mes) + 1;
+    info.textContent = meses < 1 ? 'O mês final precisa ser depois do início.'
+      : meses === 18 ? '18 meses: uma meta por mês.'
+        : `${meses} ${meses === 1 ? 'mês' : 'meses'}: as 18 metas serão distribuídas nesse período.`;
+    info.classList.toggle('erro', meses < 1);
+  };
+  inicio.addEventListener('change', () => {
+    const a = deInput(inicio.value);
+    if (a && !fimEditado) fim.value = paraInput(somarMeses(a, 17));
+    atualizarInfo();
+  });
+  fim.addEventListener('change', () => { fimEditado = true; atualizarInfo(); });
+  atualizarInfo();
+
+  botao.addEventListener('click', async () => {
+    const a = deInput(inicio.value), b = deInput(fim.value);
+    if (!a || !b) { avisar('Escolha o mês de início e o mês final.'); return; }
+    botao.disabled = true;
+    botao.textContent = 'Gerando…';
+    try {
+      const { baixarPdfPlano } = await import('./pdf-plano.js');
+      await baixarPdfPlano(a, b);
+    } catch (erro) {
+      avisar(erro.message || 'Não foi possível gerar o PDF.');
+    } finally {
+      botao.disabled = false;
+      botao.textContent = 'Gerar PDF';
+    }
+  });
+
+  return el('details', { class: 'plano-completo' },
+    el('summary', {}, 'Ver o plano de leitura completo (18 metas)'),
+    el('div', { class: 'plano-pdf' },
+      el('strong', {}, 'Gerar o plano em PDF (folha A4)'),
+      el('div', { class: 'plano-pdf-campos' },
+        el('label', {}, 'Mês de início', inicio),
+        el('label', {}, 'Mês final', fim),
+        botao),
+      info),
+    ['AT', 'NT'].map(t => el('div', { class: 'plano-coluna' },
+      el('h3', {}, t === 'AT' ? 'Antigo Testamento' : 'Novo Testamento'),
+      el('ol', { start: PLANO.find(x => x.testamento === t).meta },
+        PLANO.filter(x => x.testamento === t).map(x => el('li', {}, x.leitura))))));
 }
 
 // ── Menu de status ──────────────────────────────────────────────────────
@@ -160,6 +212,7 @@ export async function render(main) {
     area,
     desenharLegenda(),
     secaoPrevisao,
+    desenharPlanoCompleto(mesAtual),
   );
 
   const grupos = () => montarTabela(base.turmas, base.participantes);

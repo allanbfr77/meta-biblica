@@ -48,3 +48,30 @@ test('próximo mês aberto: janeiro/2027 sem meses fechados, ou o mês seguinte 
   assert.deepEqual(proximoMesAberto([{ ano: 2027, mes: 2, fechado: false }]), JAN27);
   assert.deepEqual(proximoMesAberto([{ ano: 2027, mes: 12, fechado: true }, { ano: 2027, mes: 3, fechado: true }]), { ano: 2028, mes: 1 });
 });
+
+import { distribuirPlano, somarMeses } from '../js/plano.js';
+
+test('plano impresso de 18 meses: uma meta por mês, de setembro/2026 a fevereiro/2028', () => {
+  const r = distribuirPlano({ ano: 2026, mes: 9 }, { ano: 2028, mes: 2 });
+  assert.equal(r.length, 18);
+  assert.deepEqual(r[0].mes, { ano: 2026, mes: 9 });
+  assert.deepEqual(r[4].mes, { ano: 2027, mes: 1 });
+  assert.deepEqual(r[17].mes, { ano: 2028, mes: 2 });
+});
+
+test('plano impresso com menos meses junta metas; com mais meses, espalha até o fim', () => {
+  const curto = distribuirPlano({ ano: 2027, mes: 1 }, { ano: 2027, mes: 9 }); // 9 meses
+  assert.deepEqual(curto[0].mes, curto[1].mes);
+  assert.deepEqual(curto[17].mes, { ano: 2027, mes: 9 });
+  const longo = distribuirPlano({ ano: 2027, mes: 1 }, { ano: 2029, mes: 12 }); // 36 meses
+  assert.deepEqual(longo[1].mes, { ano: 2027, mes: 3 });
+  assert.deepEqual(longo[17].mes, { ano: 2029, mes: 12 });
+});
+
+test('plano impresso recusa mês final antes do início', () => {
+  assert.throws(() => distribuirPlano({ ano: 2027, mes: 5 }, { ano: 2027, mes: 4 }), /mês final/);
+});
+
+test('somarMeses atravessa o ano', () => {
+  assert.deepEqual(somarMeses({ ano: 2026, mes: 9 }, 17), { ano: 2028, mes: 2 });
+});

@@ -35,3 +35,17 @@ export function previsao(participante, mesAtual) {
     termina: doIndice(indice(mesAtual) + livres.length - 1),
   };
 }
+
+// Plano impresso: distribui as 18 metas entre o mês de início e o mês final (inclusive).
+// 18 meses = uma meta por mês; menos meses juntam metas no mesmo mês; mais meses deixam folgas.
+// A primeira meta cai no mês de início e a última no mês final.
+export function distribuirPlano(inicio, fim) {
+  const meses = indice(fim) - indice(inicio) + 1;
+  if (meses < 1) throw new Error('O mês final precisa ser igual ou depois do mês de início.');
+  return PLANO.map((item, i) => ({
+    ...item,
+    mes: doIndice(indice(inicio) + Math.round((i * (meses - 1)) / (PLANO.length - 1))),
+  }));
+}
+
+export const somarMeses = (m, n) => doIndice(indice(m) + n);
