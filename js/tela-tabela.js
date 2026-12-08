@@ -1,7 +1,8 @@
 // Tela Tabela: tabela de metas editável + exportação.
-import { carregarBase, definirMeta } from './dados.js';
+import { carregarBase, definirMeta, listarMeses } from './dados.js';
 import { montarTabela, nomeVermelho, venceu, TOTAL_METAS } from './regras.js';
-import { avisar, el } from './ui.js';
+import { PLANO, proximoMesAberto, previsao } from './plano.js';
+import { avisar, el, NOMES_MESES } from './ui.js';
 
 export const ICONES = {
   ok: '<svg class="icone" viewBox="0 0 24 24" aria-label="Meta cumprida" role="img"><circle cx="12" cy="12" r="10" fill="#22a06b"/><path d="M8 12.2 10.8 15 16 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -71,6 +72,43 @@ export function desenharLegenda() {
     el('span', {}, icone('critico'), 'Crítico'));
 }
 
+// ── Previsão de término (fora da tabela e fora da imagem exportada) ──
+const nomeMes = ({ ano, mes }) => `${NOMES_MESES[mes - 1]}/${ano}`;
+
+function desenharPrevisao(grupos, mesAtual) {
+  const corpo = el('tbody');
+  for (const { turma, linhas } of grupos) {
+    const itens = linhas.map(p => ({ p, r: previsao(p, mesAtual) })).filter(i => i.r);
+    if (!itens.length) continue;
+    corpo.append(el('tr', { class: 'previsao-turma' }, el('td', { colspan: 5 }, turma.nome)));
+    for (const { p, r } of itens) {
+      corpo.append(el('tr', {},
+        el('td', { class: 'previsao-nome' }, p.nome),
+        el('td', { class: 'previsao-num' }, `${r.meta}`),
+        el('td', {}, r.leitura),
+        el('td', { class: 'previsao-num' }, r.faltam === 1 ? '1 mês' : `${r.faltam} meses`),
+        el('td', { class: 'previsao-fim' }, nomeMes(r.termina))));
+    }
+  }
+
+  const plano = el('details', { class: 'plano-completo' },
+    el('summary', {}, 'Ver o plano de leitura completo (18 metas)'),
+    ['AT', 'NT'].map(t => el('div', {},
+      el('h3', {}, t === 'AT' ? 'Antigo Testamento' : 'Novo Testamento'),
+      el('ol', { start: PLANO.find(x => x.testamento === t).meta },
+        PLANO.filter(x => x.testamento === t).map(x => el('li', {}, x.leitura))))));
+
+  return [
+    el('h2', {}, 'Plano de leitura · previsão de término'),
+    el('p', { class: 'previsao-nota' },
+      `Uma meta por mês, contando a partir de ${nomeMes(mesAtual)}. Meta = a próxima coluna vazia de cada pessoa.`),
+    el('div', { class: 'tabela-rolagem' }, el('table', { class: 'historico previsao' },
+      el('thead', {}, el('tr', {}, ['Nome', 'Meta', 'Lendo agora', 'Faltam', 'Termina em'].map(t => el('th', {}, t)))),
+      corpo)),
+    plano,
+  ];
+}
+
 // ── Menu de status ──────────────────────────────────────────────────────
 let menuAberto = null;
 
@@ -111,14 +149,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenu()
 
 // ── Tela ────────────────────────────────────────────────────────────────
 export async function render(main) {
-  const base = await carregarBase();
+  const [base, meses] = await Promise.all([carregarBase(), listarMeses()]);
+  const mesAtual = proximoMesAberto(meses);
   const area = el('div', { class: 'tabela-rolagem' });
+  const secaoPrevisao = el('section', { class: 'secao-previsao' });
   const botaoExportar = el('button', { class: 'botao botao-primario', type: 'button' }, 'Exportar imagem');
 
   main.replaceChildren(
     el('div', { class: 'barra' }, el('h1', { style: 'margin:0;font-size:1.2rem' }, 'Tabela de metas'), botaoExportar),
     area,
     desenharLegenda(),
+    secaoPrevisao,
   );
 
   const grupos = () => montarTabela(base.turmas, base.participantes);
@@ -126,6 +167,7 @@ export async function render(main) {
     const rolagem = area.scrollLeft;
     area.replaceChildren(desenharTabela(grupos(), { editavel: true }));
     area.scrollLeft = rolagem;
+    secaoPrevisao.replaceChildren(...desenharPrevisao(grupos(), mesAtual));
   };
   redesenhar();
 

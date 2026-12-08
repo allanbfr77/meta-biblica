@@ -255,3 +255,17 @@ textarea { min-height: 160px; font-family: ui-monospace, monospace; font-size: 0
 .exportar .legenda .icone { width: 22px; height: 22px; }
 .exportar .tabela-metas td .icone { display: inline-block; margin: 0; vertical-align: middle; }
 .concluidos-import { background: #eef7f1; color: #1f6b3a; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+
+/* ── Plano de leitura / previsão de término ── */
+.secao-previsao { margin-top: 12px; }
+.previsao-nota { color: var(--texto-suave); font-size: 0.9rem; margin: -4px 0 12px; }
+.previsao td { white-space: nowrap; }
+.previsao .previsao-nome { font-weight: 600; }
+.previsao .previsao-num { text-align: center; }
+.previsao .previsao-fim { font-weight: 600; color: #1f6b3a; }
+.previsao .previsao-turma td { background: #f3ead2; color: var(--escuro); font-weight: 700; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; }
+.plano-completo { margin-top: 16px; background: var(--branco); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px 16px; }
+.plano-completo summary { cursor: pointer; font-weight: 600; }
+.plano-completo > div { display: inline-block; vertical-align: top; min-width: 240px; margin-right: 32px; }
+.plano-completo h3 { font-size: 0.95rem; margin: 14px 0 6px; }
+.plano-completo ol { margin: 0; padding-left: 28px; line-height: 1.7; }
